@@ -24,6 +24,8 @@
 #include <LuaType/LuaModRef.hpp>
 #include <LuaType/LuaUClass.hpp>
 #include <LuaType/LuaUObject.hpp>
+#include <LuaType/LuaTSoftObjectPtr.hpp>
+#include <LuaType/LuaTSoftClassPtr.hpp>
 #include <LuaType/LuaFURL.hpp>
 #include <LuaType/LuaThreadId.hpp>
 #include <Mod/CppMod.hpp>
@@ -5129,6 +5131,38 @@ Overloads:
                                   return 1;
                               });
         // FString Class -> END
+
+        // SoftObjectPtr Class -> START
+        // Pre-load the global SoftObjectPtr constructor
+        lua.register_function("SoftObjectPtr", [](const LuaMadeSimple::Lua& lua) -> int {
+            if (lua.get_stack_size() < 1 || !lua.is_string())
+            {
+                lua.throw_error("SoftObjectPtr constructor requires a string argument");
+            }
+            std::string_view path = lua.get_string();
+            auto pathAsFString = Unreal::FString(ensure_str(std::string(path)).c_str());
+            auto objectPath = Unreal::FSoftObjectPath(pathAsFString);
+            auto softPtr = Unreal::TSoftObjectPtr<Unreal::UObject>(objectPath);
+            LuaType::TSoftObjectPtr::construct(lua, softPtr);
+            return 1;
+        });
+        // SoftObjectPtr Class -> END
+
+        // SoftClassPtr Class -> START
+        // Pre-load the global SoftClassPtr constructor
+        lua.register_function("SoftClassPtr", [](const LuaMadeSimple::Lua& lua) -> int {
+            if (lua.get_stack_size() < 1 || !lua.is_string())
+            {
+                lua.throw_error("SoftClassPtr constructor requires a string argument");
+            }
+            std::string_view path = lua.get_string();
+            auto pathAsFString = Unreal::FString(ensure_str(std::string(path)).c_str());
+            auto objectPath = Unreal::FSoftObjectPath(pathAsFString);
+            auto softPtr = Unreal::TSoftClassPtr<Unreal::UClass>(objectPath);
+            LuaType::TSoftClassPtr::construct(lua, softPtr);
+            return 1;
+        });
+        // SoftClassPtr Class -> END
 
         // FUtf8String Class -> START
         // Pre-load the global FUtf8String constructor

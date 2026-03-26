@@ -2,6 +2,7 @@
 #include <LuaType/LuaUClass.hpp>
 #include <LuaType/LuaUFunction.hpp>
 #include <Unreal/CoreUObject/UObject/Class.hpp>
+#include <LuaType/LuaTSoftClassPtr.hpp>
 namespace RC::LuaType
 {
     UClass::UClass(Unreal::UClass* object)
@@ -74,6 +75,16 @@ namespace RC::LuaType
 
             const auto& param_1 = lua.get_userdata<UClass>();
             lua.set_bool(lua_object.get_remote_cpp_object()->IsChildOf(param_1.get_remote_cpp_object()));
+
+            return 1;
+        });
+
+        table.add_pair("ToSoftClass", [](const LuaMadeSimple::Lua& lua) -> int {
+            const auto& lua_object = lua.get_userdata<SelfType>();
+
+            auto softclass = Unreal::TSoftClassPtr<Unreal::UClass>(lua_object.get_remote_cpp_object());
+            
+            TSoftClassPtr::construct(lua, softclass);
 
             return 1;
         });

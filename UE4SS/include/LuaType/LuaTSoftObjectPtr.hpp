@@ -12,14 +12,14 @@ namespace RC::LuaType
             return "TSoftObjectPtr";
         }
     };
-    class TSoftObjectPtr : public LocalObjectBase<Unreal::FSoftObjectPtr, TSoftObjectPtrName>
+    class TSoftObjectPtr : public LocalObjectBase<Unreal::TSoftObjectPtr<Unreal::UObject>, TSoftObjectPtrName>
     {
       private:
-        explicit TSoftObjectPtr(Unreal::FSoftObjectPtr object);
+        explicit TSoftObjectPtr(Unreal::TSoftObjectPtr<Unreal::UObject> object);
 
       public:
         TSoftObjectPtr() = delete;
-        auto static construct(const LuaMadeSimple::Lua&, Unreal::FSoftObjectPtr&) -> const LuaMadeSimple::Lua::Table;
+        auto static construct(const LuaMadeSimple::Lua&, Unreal::TSoftObjectPtr<Unreal::UObject>&) -> const LuaMadeSimple::Lua::Table;
         auto static construct(const LuaMadeSimple::Lua&, BaseObject&) -> const LuaMadeSimple::Lua::Table;
 
       private:

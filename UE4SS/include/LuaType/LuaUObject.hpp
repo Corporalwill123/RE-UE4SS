@@ -346,6 +346,7 @@ namespace RC::LuaType
     // Helpers to construct an object that we cannot have access to in this header
     RC_UE4SS_API auto construct_fname(const LuaMadeSimple::Lua&) -> void;
     RC_UE4SS_API auto construct_uclass(const LuaMadeSimple::Lua&) -> void;
+    RC_UE4SS_API auto construct_softobject(const LuaMadeSimple::Lua&) -> void;
     RC_UE4SS_API auto construct_xproperty(const LuaMadeSimple::Lua&, Unreal::FProperty* property) -> void;
 
     auto convert_lua_table_to_struct(const LuaMadeSimple::Lua& lua,
@@ -386,6 +387,7 @@ namespace RC::LuaType
     RC_UE4SS_API auto push_utf8strproperty(const PusherParams&) -> void;
     RC_UE4SS_API auto push_ansistrproperty(const PusherParams&) -> void;
     RC_UE4SS_API auto push_softobjectproperty(const PusherParams&) -> void;
+    RC_UE4SS_API auto push_softclassproperty(const PusherParams&) -> void;
     RC_UE4SS_API auto push_interfaceproperty(const PusherParams&) -> void;
     RC_UE4SS_API auto push_delegateproperty(const PusherParams&) -> void;
     RC_UE4SS_API auto push_multicastdelegateproperty(const PusherParams&) -> void;
@@ -551,6 +553,11 @@ namespace RC::LuaType
 
                 lua.set_bool(lua_object.get_remote_cpp_object()->template IsA<Unreal::UClass>());
 
+                return 1;
+            });
+
+            table.add_pair("ToSoftObject", [](const LuaMadeSimple::Lua& lua) -> int {
+                construct_softobject(lua);
                 return 1;
             });
 

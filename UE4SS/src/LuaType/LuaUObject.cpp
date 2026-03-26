@@ -9,6 +9,7 @@
 #include <LuaType/LuaTSet.hpp>
 #include <LuaType/LuaTMap.hpp>
 #include <LuaType/LuaTSoftObjectPtr.hpp>
+#include <LuaType/LuaTSoftClassPtr.hpp>
 #include <LuaType/LuaUClass.hpp>
 #include <LuaType/LuaUEnum.hpp>
 #include <LuaType/LuaUFunction.hpp>
@@ -382,6 +383,13 @@ namespace RC::LuaType
     {
         const auto& lua_object = lua.get_userdata<UObject>();
         LuaType::UClass::construct(lua, lua_object.get_remote_cpp_object()->GetClassPrivate());
+    }
+
+    auto construct_softobject(const LuaMadeSimple::Lua& lua) -> void
+    {
+        const auto& lua_object = lua.get_userdata<UObject>();
+        auto softobject = Unreal::TSoftObjectPtr<Unreal::UObject>(lua_object.get_remote_cpp_object());
+        LuaType::TSoftObjectPtr::construct(lua, softobject);
     }
 
     auto construct_xproperty(const LuaMadeSimple::Lua& lua, Unreal::FProperty* property) -> void
@@ -1815,7 +1823,7 @@ namespace RC::LuaType
 
     auto push_softobjectproperty(const PusherParams& params) -> void
     {
-        auto soft_ptr = static_cast<Unreal::FSoftObjectPtr*>(params.data);
+        auto soft_ptr = static_cast<Unreal::TSoftObjectPtr<Unreal::UObject>*>(params.data);
         if (!soft_ptr)
         {
             params.throw_error("push_softobjectproperty", "data pointer is nullptr");
@@ -1841,6 +1849,36 @@ namespace RC::LuaType
         }
 
         params.throw_error("push_softobjectproperty", "Operation not supported");
+    }
+
+    auto push_softclassproperty(const PusherParams& params) -> void
+    {
+        auto soft_ptr = static_cast<Unreal::TSoftClassPtr<Unreal::UClass>*>(params.data);
+        if (!soft_ptr)
+        {
+            params.throw_error("push_softclassproperty", "data pointer is nullptr");
+        }
+
+        switch (params.operation)
+        {
+        case Operation::GetNonTrivialLocal:
+        case Operation::Get:
+            LuaType::TSoftClassPtr::construct(params.lua, *soft_ptr);
+            return;
+        case Operation::Set: {
+            auto& lua_object = params.lua.get_userdata<LuaType::TSoftClassPtr>(params.stored_at_index);
+            *soft_ptr = lua_object.get_local_cpp_object();
+            return;
+        }
+        case Operation::GetParam:
+            RemoteUnrealParam::construct(params.lua, params.data, params.base, params.property);
+            return;
+        default:
+            params.throw_error("push_softclassproperty", "Unhandled Operation");
+            break;
+        }
+
+        params.throw_error("push_softclassproperty", "Operation not supported");
     }
 
     auto push_interfaceproperty(const PusherParams& params) -> void
