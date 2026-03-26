@@ -152,6 +152,11 @@ The `UObject` class is the base class that most other Unreal Engine game objects
 - **Return type:** `bool`
 - **Returns:** true if this `UObject` is a `UClass` or a derivative of `UClass`
 
+### ToSoftObject()
+
+- **Return type:** `TSoftObjectPtr`
+- **Returns:** a TSoftObjectPointer of the object
+
 ### Reflection()
 
 - **Return type:** `UObjectReflection`

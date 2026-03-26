@@ -14,3 +14,8 @@
 
 - **Return type:** `bool`
 - **Returns:** whether or not the class is a child of another class.
+
+### ToSoftClass()
+
+- **Return type:** `TSoftClassPtr`
+- **Returns:** a TSoftClassPtr of the class
